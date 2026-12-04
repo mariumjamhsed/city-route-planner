@@ -15,8 +15,20 @@ let hl = { segs: [], nodes: [], color: COLORS.route };   // what is highlighted 
 let lastRoute = null;                        // last successful ROUTE_* command, repeated after a closure change
 
 // ------------------------------------------------------------------ helpers
-// Sends one command to the bridge. Always returns an object with "ok".
+// Sends one command to the engine. Always returns an object with "ok".
+// Run locally with bridge/server.py, the command goes to the C++ program through
+// the bridge. Hosted online (e.g. Vercel) there is no bridge, so the same C++ engine
+// runs inside the browser as WebAssembly (engine/engine.js + engine/planner.wasm).
+const USE_BRIDGE = ['localhost', '127.0.0.1'].includes(location.hostname);
 async function api(cmd) {
+  if (!USE_BRIDGE) {
+    try {
+      await CrpEngine.init();
+      return JSON.parse(CrpEngine.handle(cmd));
+    } catch (e) {
+      return { ok: false, error: 'Could not start the engine: ' + e.message };
+    }
+  }
   try {
     const res = await fetch('/api', { method: 'POST', body: cmd });
     return await res.json();
