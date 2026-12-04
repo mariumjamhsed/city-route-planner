@@ -1,5 +1,5 @@
 {
-  "installCommand": "python3 -m pip install ziglang",
+  "installCommand": "python3 -m pip install --break-system-packages ziglang",
   "buildCommand": "sh build_wasm.sh && rm -rf public && mkdir -p public && cp -r web/. public/ && cp -r data public/data",
   "outputDirectory": "public"
 }
